@@ -86,6 +86,213 @@ function isValidPosition(row, col) {
     col >= 0 &&
     col < BOARD_SIZE
   );
+// =========================================
+// CANDY KINGDOM AUDIO SYSTEM
+// =========================================
+
+let audioContext = null;
+let soundEnabled = false;
+let musicTimer = null;
+let musicStep = 0;
+
+function getAudioContext() {
+  if (!audioContext) {
+    const AudioContextClass =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      return null;
+    }
+
+    audioContext = new AudioContextClass();
+  }
+
+  return audioContext;
+}
+
+// PLAY SOUND EFFECT
+
+function playTone(
+  frequency,
+  duration = 0.15,
+  volume = 0.04,
+  type = "sine"
+) {
+  if (!soundEnabled) return;
+
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  if (ctx.state === "suspended") {
+    ctx.resume();
+  }
+
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(
+    frequency,
+    ctx.currentTime
+  );
+
+  gain.gain.setValueAtTime(
+    volume,
+    ctx.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    ctx.currentTime + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(ctx.destination);
+
+  oscillator.start();
+  oscillator.stop(ctx.currentTime + duration);
+}
+
+// SOUND EFFECT COLLECTION
+
+function playSound(name) {
+  if (!soundEnabled) return;
+
+  switch (name) {
+    case "select":
+      playTone(600, 0.08);
+      break;
+
+    case "swap":
+      playTone(420, 0.12);
+      break;
+
+    case "match":
+      playTone(660, 0.12);
+      setTimeout(() => playTone(880, 0.16), 90);
+      break;
+
+    case "combo":
+      playTone(660, 0.12);
+      setTimeout(() => playTone(880, 0.12), 90);
+      setTimeout(() => playTone(1100, 0.2), 180);
+      break;
+
+    case "invalid":
+      playTone(180, 0.2, 0.04, "triangle");
+      break;
+
+    case "hammer":
+      playTone(220, 0.12, 0.06, "square");
+      setTimeout(() => playTone(120, 0.2), 100);
+      break;
+
+    case "shuffle":
+      playTone(500, 0.12);
+      setTimeout(() => playTone(750, 0.12), 100);
+      setTimeout(() => playTone(1000, 0.15), 200);
+      break;
+
+    case "coin":
+      playTone(880, 0.1);
+      setTimeout(() => playTone(1200, 0.15), 100);
+      break;
+
+    case "level":
+      playTone(523, 0.18);
+      setTimeout(() => playTone(659, 0.18), 150);
+      setTimeout(() => playTone(784, 0.18), 300);
+      setTimeout(() => playTone(1047, 0.35), 450);
+      break;
+
+    case "gameover":
+      playTone(400, 0.2);
+      setTimeout(() => playTone(300, 0.25), 200);
+      setTimeout(() => playTone(200, 0.4), 400);
+      break;
+
+    case "start":
+      playTone(523, 0.12);
+      setTimeout(() => playTone(784, 0.2), 120);
+      break;
+  }
+}
+
+// BACKGROUND MUSIC
+
+const musicNotes = [
+  523, 659, 784, 659,
+  587, 698, 880, 698,
+  523, 659, 784, 1047,
+  880, 784, 659, 523
+];
+
+function startMusic() {
+  if (!soundEnabled || musicTimer !== null) {
+    return;
+  }
+
+  musicStep = 0;
+
+  musicTimer = setInterval(() => {
+    if (!soundEnabled) return;
+
+    const note = musicNotes[
+      musicStep % musicNotes.length
+    ];
+
+    playTone(note, 0.25, 0.012, "sine");
+
+    musicStep++;
+  }, 300);
+}
+
+function stopMusic() {
+  if (musicTimer !== null) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}
+
+// SOUND BUTTON
+
+async function toggleSound() {
+  if (!soundEnabled) {
+    const ctx = getAudioContext();
+
+    if (!ctx) {
+      showMessage("Audio tidak didukung browser ini.");
+      return;
+    }
+
+    try {
+      await ctx.resume();
+
+      soundEnabled = true;
+
+      soundButton.textContent = "🔊 Suara: ON";
+
+      playSound("start");
+      startMusic();
+
+      showMessage("Suara dan musik diaktifkan!");
+    } catch (error) {
+      showMessage("Gagal mengaktifkan audio.");
+      console.error(error);
+    }
+
+  } else {
+    soundEnabled = false;
+
+    stopMusic();
+
+    soundButton.textContent = "🔇 Suara: OFF";
+
+    showMessage("Suara dinonaktifkan.");
+  }
+}
+
 }
 
 // =========================================
@@ -659,8 +866,10 @@ shopButton.addEventListener("click", () => {
   showMessage("Toko Candy Kingdom segera hadir!");
 });
 
-soundButton.addEventListener("click", () => {
-  showMessage("Pengaturan suara segera hadir!");
+soundButton.addEventListener(
+  "click",
+  toggleSound
+);
 });
 
 // =========================================
