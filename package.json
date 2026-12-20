@@ -1,24 +1,12 @@
-
 {
-  "name": "candy-kingdom-android",
+  "name": "candy-kingdom",
   "version": "1.0.0",
   "private": true,
-  "description": "Candy Kingdom Match-3 Puzzle Game for Android",
-  "type": "module",
-  "scripts": {
-    "start": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
-    "android:add": "npx cap add android",
-    "android:sync": "npx cap sync android",
-    "android:open": "npx cap open android"
-  },
   "dependencies": {
-    "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3",
-    "vite": "^6.4.1"
+    "@capacitor/cli": "^6.0.0"
   }
 }
