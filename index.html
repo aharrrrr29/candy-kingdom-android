@@ -181,6 +181,7 @@
         <p>Sweet Match Adventure</p>
       </div>
       <div class="profile">
+        <button type="button" class="secondary" id="btnSound" style="padding: 8px 10px;">🔊</button>
         <div>
           <div><strong>Pemain Tamu</strong></div>
           <div style="color: var(--muted);">🪙 <span id="coins">100</span></div>
@@ -237,9 +238,80 @@
     let extraMoves = 3;
     let hammerActive = false;
     let busy = false;
+    let soundEnabled = true;
+    let audioCtx = null;
 
     const boardEl = document.getElementById('board');
     const statusEl = document.getElementById('statusMsg');
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', delay = 0, gainPeak = 0.12) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    const SFX = {
+      select: () => playTone(520, 0.06, 'triangle', 0, 0.08),
+      swap: () => {
+        playTone(440, 0.07, 'sine', 0, 0.09);
+        playTone(620, 0.08, 'sine', 0.06, 0.09);
+      },
+      invalid: () => {
+        playTone(260, 0.1, 'sawtooth', 0, 0.06);
+        playTone(190, 0.14, 'sawtooth', 0.08, 0.06);
+      },
+      match: (combo = 1) => {
+        const base = 520 + Math.min(combo, 5) * 70;
+        playTone(base, 0.1, 'triangle', 0, 0.12);
+        playTone(base * 1.25, 0.12, 'triangle', 0.07, 0.12);
+        playTone(base * 1.5, 0.16, 'sine', 0.14, 0.12);
+      },
+      hammer: () => {
+        playTone(180, 0.14, 'square', 0, 0.1);
+        playTone(110, 0.18, 'sawtooth', 0.06, 0.1);
+      },
+      powerup: () => {
+        playTone(587, 0.08, 'sine', 0, 0.1);
+        playTone(784, 0.12, 'sine', 0.07, 0.1);
+      },
+      levelUp: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          playTone(n, 0.16, 'triangle', i * 0.09, 0.13);
+        });
+      },
+      gameOver: () => {
+        [392, 349.23, 311.13, 261.63].forEach((n, i) => {
+          playTone(n, 0.2, 'sawtooth', i * 0.14, 0.07);
+        });
+      }
+    };
 
     function randCandy() {
       return CANDIES[Math.floor(Math.random() * CANDIES.length)];
@@ -346,10 +418,14 @@
 
     async function resolveMatches() {
       let totalCleared = 0;
+      let combo = 0;
+
       while (true) {
         const matches = findMatches();
         if (matches.length === 0) break;
 
+        combo++;
+        SFX.match(combo);
         totalCleared += matches.length;
         for (const { r, c } of matches) {
           board[r][c] = null;
@@ -386,6 +462,7 @@
         busy = true;
         hammer--;
         hammerActive = false;
+        SFX.hammer();
         board[r][c] = null;
         score += 30;
         renderBoard();
@@ -406,6 +483,7 @@
 
       if (!selected) {
         selected = { r, c };
+        SFX.select();
         renderBoard();
         return;
       }
@@ -419,6 +497,7 @@
       const dist = Math.abs(selected.r - r) + Math.abs(selected.c - c);
       if (dist !== 1) {
         selected = { r, c };
+        SFX.select();
         renderBoard();
         return;
       }
@@ -429,6 +508,7 @@
 
       // Swap
       [board[r1][c1], board[r][c]] = [board[r][c], board[r1][c1]];
+      SFX.swap();
       renderBoard();
       await sleep(120);
 
@@ -440,6 +520,7 @@
       } else {
         // Swap back
         [board[r1][c1], board[r][c]] = [board[r][c], board[r1][c1]];
+        SFX.invalid();
         renderBoard();
         setMsg('Tidak ada 3 permen yang cocok!');
       }
@@ -454,17 +535,26 @@
         coins += 50;
         target = Math.round(target * 1.6);
         moves = 20;
+        SFX.levelUp();
         setMsg(`🎉 Level ${level}! Bonus +50 koin!`);
         createBoard();
       } else if (moves <= 0) {
+        SFX.gameOver();
         setMsg('😢 Langkah habis! Klik Ulangi untuk main lagi.');
       }
     }
+
+    document.getElementById('btnSound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) SFX.powerup();
+    });
 
     document.getElementById('btnHammer').addEventListener('click', () => {
       if (hammer <= 0 || busy) return;
       hammerActive = !hammerActive;
       selected = null;
+      SFX.powerup();
       setMsg(hammerActive ? 'Pilih 1 permen untuk dihancurkan.' : '');
       renderBoard();
       updateHUD();
@@ -475,6 +565,7 @@
       shuffle--;
       hammerActive = false;
       selected = null;
+      SFX.powerup();
       createBoard();
       setMsg('🔀 Papan diacak!');
       updateHUD();
@@ -484,6 +575,7 @@
       if (extraMoves <= 0 || busy) return;
       extraMoves--;
       moves += 5;
+      SFX.powerup();
       setMsg('➕ +5 langkah ditambahkan!');
       updateHUD();
     });
@@ -496,6 +588,7 @@
       moves = 20;
       hammerActive = false;
       selected = null;
+      SFX.powerup();
       createBoard();
       setMsg('Permainan dimulai ulang!');
       updateHUD();
@@ -503,12 +596,14 @@
 
     document.getElementById('btnShop').addEventListener('click', () => {
       if (coins < 50) {
+        SFX.invalid();
         setMsg('Koin belum cukup (butuh 50 koin).');
         return;
       }
       coins -= 50;
       hammer += 1;
       shuffle += 1;
+      SFX.powerup();
       setMsg('🛒 Membeli +1 Hammer & +1 Shuffle (50 koin)!');
       updateHUD();
     });
