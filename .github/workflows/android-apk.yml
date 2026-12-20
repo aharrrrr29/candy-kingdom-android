@@ -13,17 +13,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare web folder
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
-      - name: Install web dependencies
-        run: npm ci
-
-      - name: Build web application
-        run: npm run build
+      - name: Install Capacitor
+        run: npm install
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -34,8 +35,10 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Sync Capacitor Android
-        run: npx cap sync android
+      - name: Add Android platform & sync
+        run: |
+          npx cap add android
+          npx cap sync android
 
       - name: Build Debug APK
         working-directory: android
