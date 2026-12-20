@@ -460,6 +460,7 @@ async function handleCandyClick(index) {
     }
 
     boosters.hammer--;
+     playSound("hammer");
 
     busy = true;
 
@@ -485,9 +486,11 @@ busy = false;
   // FIRST SELECTION
 
   if (selectedIndex === null) {
-    selectedIndex = index;
-    renderBoard();
-    return;
+  selectedIndex = index;
+  playSound("select");
+  renderBoard();
+  return;
+
   }
 
   // CANCEL SELECTION
@@ -513,9 +516,10 @@ busy = false;
   busy = true;
 
   swapCandies(first, second);
+  playSound("swap");
   renderBoard();
 
-  await sleep(120);
+ await sleep(120);
 
   const matches = findMatches();
 
@@ -526,7 +530,8 @@ busy = false;
     renderBoard();
 
     showMessage("Coba cocokkan 3 permen!");
-
+    playSound("invalid");
+     
     busy = false;
     return;
   }
@@ -564,9 +569,13 @@ async function processBoard() {
     renderBoard();
 
     showMessage(
-      cascade > 1
-        ? "COMBO x" + cascade + "!"
-        : "Sweet Match!"
+  cascade > 1
+    ? "COMBO x" + cascade + "!"
+    : "Sweet Match!"
+);
+
+playSound(cascade > 1 ? "combo" : "match");
+playSound("coin");
     );
 
     await sleep(180);
@@ -655,6 +664,7 @@ function checkGameStatus() {
     busy = true;
 
     showMessage("🎉 LEVEL BERHASIL!");
+     playSound("level");
 
     coins += 50;
 
@@ -677,7 +687,8 @@ function checkGameStatus() {
     busy = true;
 
     showMessage("Game Over! Coba lagi.");
-
+     playSound("gameover");
+     
     return;
   }
 
@@ -740,7 +751,9 @@ function restartGame() {
 hammerButton.addEventListener("click", () => {
   if (busy) return;
 
-  if (boosters.hammer <= 0) {
+  if (boosters.hammer <= 0)
+
+   {
     showMessage("Hammer sudah habis!");
     return;
   }
@@ -770,6 +783,7 @@ shuffleButton.addEventListener("click", () => {
   }
 
   boosters.shuffle--;
+   playSound("shuffle");
 
   let attempts = 0;
 
@@ -815,6 +829,7 @@ extraMovesButton.addEventListener("click", () => {
   moves += 5;
 
   boosters.extraMoves--;
+   playSound("coin");
 
   updateUI();
   updateBoosters();
