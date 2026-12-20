@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="description" content="Candy Kingdom - Game puzzle Match 3 yang seru!">
+
+  <title>Candy Kingdom</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="game-container">
+
+    <!-- HEADER -->
+    <header class="game-header">
+      <div class="logo">
+        <span class="logo-icon">🍬</span>
+        <div>
+          <h1>Candy Kingdom</h1>
+          <p>Sweet Match Adventure</p>
+        </div>
+      </div>
+
+      <button id="sound-button" class="icon-button" type="button" aria-label="Suara">
+        🔊
+      </button>
+    </header>
+
+    <!-- PLAYER INFO -->
+    <section class="player-panel">
+      <div class="player-info">
+        <span class="player-avatar">👑</span>
+        <div>
+          <strong id="player-name">Pemain Tamu</strong>
+          <small>Petualang Candy</small>
+        </div>
+      </div>
+
+      <div class="coin-box">
+        <span>🪙</span>
+        <strong id="coin-count">100</strong>
+      </div>
+    </section>
+
+    <!-- LEVEL INFO -->
+    <section class="level-panel">
+      <div>
+        <span>LEVEL</span>
+        <strong id="level-number">1</strong>
+      </div>
+
+      <div>
+        <span>SKOR</span>
+        <strong id="score">0</strong>
+      </div>
+
+      <div>
+        <span>TARGET</span>
+        <strong id="target-score">500</strong>
+      </div>
+
+      <div>
+        <span>LANGKAH</span>
+        <strong id="moves">20</strong>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="progress-section">
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- GAME INFORMATION -->
+    <section class="game-info" id="game-info">
+      <h2 id="game-message">Ayo kumpulkan permen!</h2>
+      <p>Cocokkan minimal 3 permen dengan warna yang sama.</p>
+    </section>
+
+    <!-- GAME BOARD -->
+    <section class="board-container">
+      <div id="game-board" class="game-board" role="grid" aria-label="Papan permainan Candy Kingdom">
+        <div class="loading-message">
+          🍭 Menyiapkan dunia permen...
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOSTER -->
+    <section class="booster-section">
+      <h3>POWER UP</h3>
+
+      <div class="booster-list">
+
+        <button class="booster-button" id="hammer-button" type="button">
+          <span>🔨</span>
+          <strong>Hammer</strong>
+          <small>3</small>
+        </button>
+
+        <button class="booster-button" id="shuffle-button" type="button">
+          <span>🔄</span>
+          <strong>Shuffle</strong>
+          <small>3</small>
+        </button>
+
+        <button class="booster-button" id="extra-moves-button" type="button">
+          <span>➕</span>
+          <strong>Moves</strong>
+          <small>3</small>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- GAME ACTIONS -->
+    <section class="game-actions">
+      <button id="restart-button" class="secondary-button" type="button">
+        ↻ Ulangi
+      </button>
+
+      <button id="shop-button" class="primary-button" type="button">
+        🛒 Toko
+      </button>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="game-footer">
+      <p>🍬 Candy Kingdom © 2026</p>
+      <small>Have a sweet adventure!</small>
+    </footer>
+
+  </main>
+
+  <!-- GAME SCRIPT -->
+  <script src="game.js" defer></script>
+
+</body>
+</html>
