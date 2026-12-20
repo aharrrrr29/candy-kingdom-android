@@ -1,9 +1,5 @@
-
 {
-  "appId": "com.candykingdom.game",
+  "appId": "com.candykingdom.app",
   "appName": "Candy Kingdom",
-  "webDir": "dist",
-  "server": {
-    "androidScheme": "https"
-  }
+  "webDir": "www"
 }
