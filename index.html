@@ -1,145 +1,229 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#7c3aed">
-  <meta name="description" content="Candy Kingdom - Game puzzle Match 3 yang seru!">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Candy Kingdom</title>
+  <style>
+    :root {
+      --bg-1: #2b1055;
+      --bg-2: #7597de;
+      --card: rgba(255, 255, 255, 0.14);
+      --border: rgba(255, 255, 255, 0.24);
+      --text: #ffffff;
+      --muted: #e6dcff;
+      --accent: #ff5fa2;
+      --accent-2: #ffd166;
+    }
 
-  <link rel="stylesheet" href="style.css">
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #ff85b3 0%, var(--bg-1) 45%, #140826 100%);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header, .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: right;
+      font-size: 0.78rem;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #241038;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .stat {
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 14px;
+      padding: 8px 6px;
+    }
+
+    .stat small {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .stat strong {
+      font-size: 0.95rem;
+    }
+
+    .board-box {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .board-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    .board-box p {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .board-placeholder {
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      background: rgba(15, 8, 30, 0.45);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      font-size: 0.9rem;
+    }
+
+    .powerups-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #ff5fa2, #9b5de5);
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+  </style>
 </head>
-
 <body>
-
-  <main class="game-container">
-
-    <!-- HEADER -->
-    <header class="game-header">
-      <div class="logo">
-        <span class="logo-icon">🍬</span>
-        <div>
-          <h1>Candy Kingdom</h1>
-          <p>Sweet Match Adventure</p>
-        </div>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>Candy Kingdom</h1>
+        <p>Sweet Match Adventure</p>
       </div>
-
-      <button id="sound-button" class="icon-button" type="button" aria-label="Suara">
-        🔊
-      </button>
+      <div class="profile">
+        <div>
+          <div><strong>Pemain Tamu</strong></div>
+          <div style="color: var(--muted);">🪙 100</div>
+        </div>
+        <div class="avatar">CK</div>
+      </div>
     </header>
 
-    <!-- PLAYER INFO -->
-    <section class="player-panel">
-      <div class="player-info">
-        <span class="player-avatar">👑</span>
-        <div>
-          <strong id="player-name">Pemain Tamu</strong>
-          <small>Petualang Candy</small>
-        </div>
-      </div>
-
-      <div class="coin-box">
-        <span>🪙</span>
-        <strong id="coin-count">100</strong>
-      </div>
+    <section class="card stats">
+      <div class="stat"><small>LEVEL</small><strong>1</strong></div>
+      <div class="stat"><small>SKOR</small><strong>0</strong></div>
+      <div class="stat"><small>TARGET</small><strong>500</strong></div>
+      <div class="stat"><small>LANGKAH</small><strong>20</strong></div>
     </section>
 
-    <!-- LEVEL INFO -->
-    <section class="level-panel">
-      <div>
-        <span>LEVEL</span>
-        <strong id="level-number">1</strong>
-      </div>
-
-      <div>
-        <span>SKOR</span>
-        <strong id="score">0</strong>
-      </div>
-
-      <div>
-        <span>TARGET</span>
-        <strong id="target-score">500</strong>
-      </div>
-
-      <div>
-        <span>LANGKAH</span>
-        <strong id="moves">20</strong>
-      </div>
-    </section>
-
-    <!-- PROGRESS -->
-    <section class="progress-section">
-      <div class="progress-track">
-        <div id="progress-bar" class="progress-fill"></div>
-      </div>
-    </section>
-
-    <!-- GAME INFORMATION -->
-    <section class="game-info" id="game-info">
-      <h2 id="game-message">Ayo kumpulkan permen!</h2>
+    <section class="card board-box">
+      <h2>Ayo kumpulkan permen!</h2>
       <p>Cocokkan minimal 3 permen dengan warna yang sama.</p>
+      <div class="board-placeholder">Menyiapkan dunia permen...</div>
     </section>
 
-    <!-- GAME BOARD -->
-    <section class="board-container">
-      <div id="game-board" class="game-board" role="grid" aria-label="Papan permainan Candy Kingdom">
-        <div class="loading-message">
-          🍭 Menyiapkan dunia permen...
-        </div>
+    <section class="card">
+      <div class="powerups-title">POWER UP</div>
+      <div class="btn-grid">
+        <button>🔨 Hammer 3</button>
+        <button>🔀 Shuffle 3</button>
+        <button>➕ Moves 3</button>
+      </div>
+      <div class="btn-grid-2">
+        <button class="secondary">↻ Ulangi</button>
+        <button class="secondary">🛒 Toko</button>
       </div>
     </section>
 
-    <!-- BOOSTER -->
-    <section class="booster-section">
-      <h3>POWER UP</h3>
-
-      <div class="booster-list">
-
-        <button class="booster-button" id="hammer-button" type="button">
-          <span>🔨</span>
-          <strong>Hammer</strong>
-          <small>3</small>
-        </button>
-
-        <button class="booster-button" id="shuffle-button" type="button">
-          <span>🔄</span>
-          <strong>Shuffle</strong>
-          <small>3</small>
-        </button>
-
-        <button class="booster-button" id="extra-moves-button" type="button">
-          <span>➕</span>
-          <strong>Moves</strong>
-          <small>3</small>
-        </button>
-
-      </div>
-    </section>
-
-    <!-- GAME ACTIONS -->
-    <section class="game-actions">
-      <button id="restart-button" class="secondary-button" type="button">
-        ↻ Ulangi
-      </button>
-
-      <button id="shop-button" class="primary-button" type="button">
-        🛒 Toko
-      </button>
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="game-footer">
-      <p>🍬 Candy Kingdom © 2026</p>
-      <small>Have a sweet adventure!</small>
+    <footer>
+      Candy Kingdom © 2026 • Have a sweet adventure!
     </footer>
-
   </main>
-
-  <!-- GAME SCRIPT -->
-  <script src="game.js" defer></script>
-
 </body>
 </html>
